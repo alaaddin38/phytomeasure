@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PhytoMeasure">
+<meta name="theme-color" content="#0f3d2e">
+<title>PhytoMeasure</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+:root {
+  --g0: #071f17;
+  --g1: #0f3d2e;
+  --g2: #1a5c42;
+  --g3: #2d8b62;
+  --g4: #4db88a;
+  --g5: #a8d9c0;
+  --cream: #f7f4ed;
+  --cream2: #ede9df;
+  --gold: #c9973a;
+  --gold2: #f0e0b8;
+  --ink: #1a1a14;
+  --ink2: #3d3d30;
+  --ink3: #7a7a65;
+  --white: #fefefe;
+  --red: #c0392b;
+  --red2: #fee2e2;
+  --blue: #2563b8;
+  --purple: #7c3aed;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--g0);
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* APP SHELL */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* STATUS BAR */
+.status-bar {
+  height: calc(var(--safe-top) + 0px);
+  background: var(--g1);
+  flex-shrink: 0;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--g1);
+  padding: 10px 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  border-bottom: 0.5px solid rgba(255,255,255,0.06);
+}
+.tb-left { display: flex; align-items: center; gap: 10px; }
+.tb-icon {
+  width: 36px; height: 36px;
+  background: var(--g2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.tb-icon svg { display: block; }
+.tb-title { font-family: 'DM Serif Display', serif; color: var(--cream); font-size: 18px; }
+.tb-sub { font-size: 10px; color: var(--g4); letter-spacing: 1.2px; text-transform: uppercase; font-weight: 500; }
+.tb-right { display: flex; gap: 8px; }
+.icon-btn {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,0.07);
+  border: none; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--cream);
+  font-size: 16px;
+  transition: background 0.15s;
+}
+.icon-btn:active { background: rgba(255,255,255,0.15); }
+
+/* SCREENS */
+#screens { flex: 1; overflow: hidden; position: relative; }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+.screen.active { display: flex; }
+
+/* ─────────── SCREEN 0: SPLASH / CAPTURE ─────────── */
+#scr-capture { background: var(--g0); }
+
+.cam-viewport {
+  flex: 1;
+  background: #000;
+  position: relative;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+#videoEl {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cam-overlay {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.cam-frame {
+  width: 70%; height: 60%;
+  border: 1.5px solid rgba(201,151,58,0.6);
+  border-radius: 12px;
+  position: relative;
+}
+.cam-frame::before, .cam-frame::after,
+.cam-frame .c2, .cam-frame .c3 {
+  content: '';
+  position: absolute;
+  width: 20px; height: 20px;
+}
+.cam-frame::before { top: -2px; left: -2px; border-top: 3px solid var(--gold); border-left: 3px solid var(--gold); border-radius: 4px 0 0 0; }
+.cam-frame::after { top: -2px; right: -2px; border-top: 3px solid var(--gold); border-right: 3px solid var(--gold); border-radius: 0 4px 0 0; }
+.cam-frame .c2 { bottom: -2px; left: -2px; border-bottom: 3px solid var(--gold); border-left: 3px solid var(--gold); border-radius: 0 0 0 4px; }
+.cam-frame .c3 { bottom: -2px; right: -2px; border-bottom: 3px solid var(--gold); border-right: 3px solid var(--gold); border-radius: 0 0 4px 0; }
+
+.cam-center-msg {
+  position: absolute;
+  bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: rgba(15,61,46,0.9);
+  color: var(--cream);
+  font-size: 12px;
+  padding: 8px 16px; border-radius: 20px;
+  white-space: nowrap;
+  border: 0.5px solid rgba(201,151,58,0.4);
+}
+
+.capture-actions {
+  background: var(--g1);
+  padding: 16px;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  flex-shrink: 0;
+}
+.shutter-row {
+  display: flex; align-items: center; justify-content: center; gap: 36px;
+  margin-bottom: 14px;
+}
+.btn-upload {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--cream); font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+  transition: transform 0.1s, background 0.15s;
+}
+.btn-upload:active { transform: scale(0.93); background: rgba(255,255,255,0.14); }
+.btn-shutter {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 4px solid rgba(255,255,255,0.3);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.1s, box-shadow 0.15s;
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.12);
+}
+.btn-shutter:active { transform: scale(0.9); }
+.btn-shutter-inner {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  background: var(--white);
+}
+.btn-flip {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--cream); font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+  transition: transform 0.1s;
+}
+.btn-flip:active { transform: scale(0.93) rotate(30deg); }
+
+.tip-chips {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.chip {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 5px 11px;
+  border-radius: 20px;
+  border: 0.5px solid rgba(255,255,255,0.15);
+  color: rgba(247,244,237,0.65);
+  white-space: nowrap;
+}
+
+/* ─────────── SCREEN 1: MEASURE ─────────── */
+#scr-measure { background: var(--cream); }
+
+/* Nav strip */
+.nav-strip {
+  background: var(--g0);
+  display: flex; align-items: center;
+  padding: 6px 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.nav-btn {
+  background: none; border: none; color: rgba(247,244,237,0.55);
+  font-size: 13px; cursor: pointer; padding: 6px 8px; border-radius: 8px;
+  display: flex; align-items: center; gap: 5px;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-btn:active { background: rgba(255,255,255,0.08); }
+.nav-btn svg { flex-shrink: 0; }
+
+/* Calibration strip */
+.calib-strip {
+  background: var(--g1);
+  padding: 8px 12px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  flex-shrink: 0;
+  border-bottom: 0.5px solid rgba(255,255,255,0.08);
+}
+.calib-badge {
+  font-size: 11px; font-weight: 500;
+  padding: 4px 10px; border-radius: 20px;
+  display: flex; align-items: center; gap: 4px;
+}
+.calib-badge.ok { background: #d1fae5; color: #065f46; }
+.calib-badge.no { background: #fee2e2; color: #991b1b; }
+.calib-field {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 8px; padding: 4px 8px;
+}
+.calib-field label { font-size: 11px; color: var(--g5); }
+.calib-field input[type=number] {
+  width: 52px; background: none; border: none; outline: none;
+  color: var(--cream); font-size: 13px; font-family: 'DM Mono', monospace;
+  font-weight: 500;
+}
+.calib-field select {
+  background: none; border: none; outline: none;
+  color: var(--cream); font-size: 12px; cursor: pointer;
+}
+.calib-field select option { background: var(--g1); }
+.btn-cal {
+  border: none; border-radius: 8px; cursor: pointer;
+  padding: 5px 12px; font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: 5px;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn-cal:active { transform: scale(0.96); opacity: 0.8; }
+.btn-cal.idle { background: var(--g3); color: #fff; }
+.btn-cal.active { background: var(--gold); color: #fff; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+/* Tool row */
+.tool-scroll {
+  background: var(--ink);
+  display: flex; gap: 6px; padding: 8px 10px;
+  overflow-x: auto; flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tool-scroll::-webkit-scrollbar { display: none; }
+.tbtn {
+  flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 7px 9px; border-radius: 10px;
+  border: 1.5px solid transparent;
+  cursor: pointer; background: rgba(255,255,255,0.05);
+  min-width: 55px;
+  transition: all 0.12s;
+  user-select: none;
+}
+.tbtn:active { transform: scale(0.93); }
+.tbtn.on { background: rgba(45,139,98,0.22); border-color: var(--g3); }
+.tbtn-emoji { font-size: 18px; line-height: 1; }
+.tbtn-name { font-size: 9px; color: rgba(247,244,237,0.55); text-align: center; line-height: 1.2; letter-spacing: 0.2px; }
+.tbtn.on .tbtn-name { color: var(--g4); }
+
+/* Canvas area */
+.canvas-area {
+  flex: 1;
+  overflow: auto;
+  background: #222;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+#c {
+  display: block;
+  touch-action: none;
+  max-width: 100%;
+}
+
+/* Measurement bottom sheet */
+.bottom-sheet {
+  background: var(--cream);
+  flex-shrink: 0;
+  max-height: 42vh;
+  display: flex; flex-direction: column;
+  border-top: 0.5px solid var(--cream2);
+}
+.bs-handle {
+  text-align: center; padding: 8px; cursor: pointer; flex-shrink: 0;
+}
+.bs-handle-bar {
+  display: inline-block; width: 36px; height: 4px;
+  background: var(--ink3); border-radius: 2px; opacity: 0.3;
+}
+.bs-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px 8px; flex-shrink: 0;
+}
+.bs-title { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--g1); }
+.bs-actions { display: flex; gap: 6px; }
+.bs-btn {
+  border: none; border-radius: 8px; cursor: pointer;
+  padding: 6px 11px; font-size: 12px; font-weight: 500;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.bs-btn:active { transform: scale(0.95); opacity: 0.8; }
+.bs-btn.undo { background: #fee2e2; color: #991b1b; }
+.bs-btn.clear { background: var(--cream2); color: var(--ink2); }
+.bs-btn.export { background: var(--g2); color: #fff; }
+.bs-btn.ai { background: linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; }
+
+.meas-scroll { overflow-y: auto; padding: 0 12px 8px; flex: 1; }
+.meas-empty { text-align: center; padding: 20px; color: var(--ink3); font-size: 13px; }
+.mitem {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--white);
+  border: 0.5px solid var(--cream2);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+}
+.mitem-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.mitem-info { flex: 1; }
+.mitem-name { font-size: 10px; color: var(--ink3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; }
+.mitem-val { font-family: 'DM Mono', monospace; font-size: 15px; color: var(--ink); font-weight: 500; }
+.mitem-del { border: none; background: none; color: var(--ink3); font-size: 18px; cursor: pointer; padding: 2px 6px; }
+
+/* AI sheet */
+.ai-sheet {
+  display: none;
+  position: absolute; inset: 0; z-index: 50;
+  background: rgba(7,31,23,0.92);
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.ai-sheet.show { display: flex; }
+.ai-inner {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  max-height: 80%;
+  display: flex; flex-direction: column;
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+.ai-drag { text-align: center; padding: 10px; }
+.ai-drag-bar { display: inline-block; width: 36px; height: 4px; background: #ccc; border-radius: 2px; }
+.ai-head {
+  background: linear-gradient(135deg,#4f46e5,#7c3aed);
+  margin: 0 14px 12px; border-radius: 12px;
+  padding: 12px 14px; color: #fff;
+  display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
+}
+.ai-body-scroll { overflow-y: auto; padding: 0 14px 14px; flex: 1; }
+.ai-body { font-size: 13px; line-height: 1.75; color: var(--ink2); white-space: pre-wrap; }
+.ai-close {
+  margin: 10px 14px 0;
+  border: none; border-radius: 10px; background: var(--cream2);
+  color: var(--ink2); font-size: 13px; font-weight: 500;
+  padding: 11px; cursor: pointer; width: calc(100% - 28px);
+}
+
+/* Loading */
+.loading {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(7,31,23,0.88);
+  flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+}
+.loading.show { display: flex; }
+.spinner {
+  width: 46px; height: 46px;
+  border: 3px solid rgba(255,255,255,0.15);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-msg { color: var(--cream); font-size: 14px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: calc(100px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(15,61,46,0.95); color: var(--cream);
+  font-size: 13px; padding: 10px 20px; border-radius: 20px;
+  border: 0.5px solid rgba(45,139,98,0.5);
+  opacity: 0; transition: opacity 0.25s, transform 0.25s;
+  z-index: 300; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Install banner */
+.install-banner {
+  position: fixed; bottom: calc(12px + var(--safe-bottom)); left: 12px; right: 12px;
+  background: var(--g2); color: var(--cream);
+  border-radius: 14px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px; z-index: 400;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  animation: slideUp 0.4s ease;
+}
+@keyframes slideUp { from { transform: translateY(60px); opacity: 0; } }
+.install-text { flex: 1; font-size: 13px; }
+.install-text strong { display: block; font-weight: 500; }
+.install-text small { color: rgba(247,244,237,0.6); font-size: 11px; }
+.install-btns { display: flex; gap: 6px; }
+.install-btn { border: none; border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 500; cursor: pointer; }
+.install-btn.yes { background: var(--gold); color: #fff; }
+.install-btn.no { background: rgba(255,255,255,0.1); color: var(--cream); }
+
+input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="status-bar"></div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2d8b62" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 22V12M12 12C12 7 7 4 3 6M12 12C12 7 17 4 21 6"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tb-title">PhytoMeasure</div>
+        <div class="tb-sub">Bitki Morfoloji Ölçümü</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <button class="icon-btn" id="btnHelp" title="Yardım">?</button>
+    </div>
+  </div>
+
+  <div id="screens">
+
+    <!-- ════ SCREEN 0: CAPTURE ════ -->
+    <div class="screen active" id="scr-capture">
+      <div class="cam-viewport" id="camVP">
+        <video id="videoEl" autoplay playsinline muted></video>
+        <div class="cam-overlay">
+          <div class="cam-frame">
+            <div class="c2"></div><div class="c3"></div>
+          </div>
+          <div class="cam-center-msg" id="camMsg">Kamerayı başlatmak için ● düğmesine basın</div>
+        </div>
+      </div>
+      <div class="capture-actions">
+        <div class="shutter-row">
+          <button class="btn-upload" id="btnUpload" title="Galeriden Seç">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
+          <button class="btn-shutter" id="btnShutter">
+            <div class="btn-shutter-inner"></div>
+          </button>
+          <button class="btn-flip" id="btnFlip" title="Kamerayı Çevir">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15"/></svg>
+          </button>
+        </div>
+        <div class="tip-chips">
+          <div class="chip">📐 Milimetrik kağıt kullan</div>
+          <div class="chip">🌿 Örneği düz yerleştir</div>
+          <div class="chip">☀️ İyi aydınlatma</div>
+          <div class="chip">📏 Referans nesne ekle</div>
+          <div class="chip">🔍 Yakın çekim yap</div>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+
+    <!-- ════ SCREEN 1: MEASURE ════ -->
+    <div class="screen" id="scr-measure">
+
+      <!-- Nav -->
+      <div class="nav-strip">
+        <button class="nav-btn" id="btnBack">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Geri
+        </button>
+        <div style="flex:1"></div>
+        <button class="nav-btn" id="btnUndoNav" style="color:var(--gold)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>
+          Geri Al
+        </button>
+        <button class="nav-btn" id="btnAINav" style="color:#a78bfa">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          AI Analiz
+        </button>
+        <button class="nav-btn" id="btnExportNav" style="color:var(--g4)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Dışa Aktar
+        </button>
+      </div>
+
+      <!-- Calibration -->
+      <div class="calib-strip">
+        <span class="calib-badge no" id="calibBadge">⚠ Ölçeksiz</span>
+        <div class="calib-field">
+          <label>Ref:</label>
+          <input type="number" id="refVal" value="10" min="0.1" step="0.1">
+          <select id="refUnit">
+            <option value="mm">mm</option>
+            <option value="cm">cm</option>
+            <option value="inç">inç</option>
+          </select>
+        </div>
+        <button class="btn-cal idle" id="btnCal">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          Kalibre Et
+        </button>
+      </div>
+
+      <!-- Tools -->
+      <div class="tool-scroll" id="toolRow"></div>
+
+      <!-- Canvas -->
+      <div class="canvas-area" id="canvasArea">
+        <canvas id="c"></canvas>
+      </div>
+
+      <!-- Bottom sheet: measurements -->
+      <div class="bottom-sheet" id="bsheet">
+        <div class="bs-handle"><div class="bs-handle-bar"></div></div>
+        <div class="bs-header">
+          <span class="bs-title">Ölçümler <span id="measCount" style="font-size:12px;color:var(--ink3);font-family:'DM Mono',monospace"></span></span>
+          <div class="bs-actions">
+            <button class="bs-btn clear" id="btnClear">🗑 Temizle</button>
+            <button class="bs-btn export" id="btnExp">⬇ CSV</button>
+          </div>
+        </div>
+        <div class="meas-scroll" id="measScroll">
+          <div class="meas-empty">Bir araç seçip görselde ölçüm çizgisi çizin</div>
+        </div>
+      </div>
+
+      <!-- AI overlay -->
+      <div class="ai-sheet" id="aiSheet">
+        <div class="ai-inner">
+          <div class="ai-drag"><div class="ai-drag-bar"></div></div>
+          <div class="ai-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Yapay Zeka Botanik Analizi
+          </div>
+          <div class="ai-body-scroll">
+            <div class="ai-body" id="aiTxt"></div>
+          </div>
+          <button class="ai-close" id="aiClose">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-msg" id="loadMsg">İşleniyor...</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Install banner -->
+<div class="install-banner" id="installBanner" style="display:none">
+  <div class="tb-icon" style="flex-shrink:0">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2d8b62" stroke-width="1.8" stroke-linecap="round"><path d="M12 22V12M12 12C12 7 7 4 3 6M12 12C12 7 17 4 21 6"/></svg>
+  </div>
+  <div class="install-text">
+    <strong>Uygulamayı Kur</strong>
+    <small>Ana ekrana ekle, offline çalışır</small>
+  </div>
+  <div class="install-btns">
+    <button class="install-btn yes" id="installYes">Kur</button>
+    <button class="install-btn no" id="installNo">Sonra</button>
+  </div>
+</div>
+
+<script>
+// ─── SERVICE WORKER ───
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+// ─── TOOL DEFINITIONS ───
+const TOOLS = [
+  { id:'ruler',   label:'Uzunluk',        emoji:'📏', color:'#3b82f6' },
+  { id:'width',   label:'Genişlik',       emoji:'↔',  color:'#10b981', fontSize:'20px' },
+  { id:'height',  label:'Boy',            emoji:'↕',  color:'#f59e0b', fontSize:'20px' },
+  { id:'root',    label:'Kök Uzunluğu',   emoji:'🌱', color:'#ef4444' },
+  { id:'rootw',   label:'Kök Genişliği',  emoji:'〰', color:'#f97316', fontSize:'16px' },
+  { id:'flower',  label:'Çiçek Boyu',     emoji:'🌸', color:'#d946ef' },
+  { id:'flowerw', label:'Çiçek Eni',      emoji:'🌺', color:'#a855f7' },
+  { id:'petal',   label:'Taç Yaprak',     emoji:'🌷', color:'#ec4899' },
+  { id:'leaf',    label:'Yaprak Boyu',    emoji:'🍃', color:'#22c55e' },
+  { id:'leafw',   label:'Yaprak Eni',     emoji:'🌿', color:'#4ade80' },
+  { id:'stem',    label:'Gövde Çapı',     emoji:'🪵', color:'#84cc16' },
+  { id:'petiole',label:'Yaprak Sapı',    emoji:'🌾', color:'#a3e635' },
+  { id:'internode',label:'Boğum Arası',  emoji:'📐', color:'#facc15' },
+  { id:'custom',  label:'Özel',           emoji:'✎',  color:'#94a3b8', fontSize:'16px' },
+];
+
+// Build tool buttons
+const toolRow = document.getElementById('toolRow');
+TOOLS.forEach(t => {
+  const b = document.createElement('div');
+  b.className = 'tbtn';
+  b.id = 'tb-'+t.id;
+  b.innerHTML = `<div class="tbtn-emoji" style="font-size:${t.fontSize||'18px'}">${t.emoji}</div><div class="tbtn-name">${t.label}</div>`;
+  b.addEventListener('click', () => setTool(t.id));
+  toolRow.appendChild(b);
+});
+
+// ─── STATE ───
+let currentTool = 'ruler';
+let measurements = [];
+let img = null;
+let calibrated = false;
+let pxPerUnit = 1;
+let unitLabel = 'mm';
+let isCalibMode = false;
+let isDrawing = false;
+let p1 = null;
+let mousePos = null;
+let camStream = null;
+let facingMode = 'environment';
+let installPrompt = null;
+
+// ─── ELEMENTS ───
+const video = document.getElementById('videoEl');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const canvasArea = document.getElementById('canvasArea');
+
+// ─── PWA INSTALL ───
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  document.getElementById('installBanner').style.display = 'flex';
+});
+document.getElementById('installYes').addEventListener('click', async () => {
+  document.getElementById('installBanner').style.display = 'none';
+  if (installPrompt) { await installPrompt.prompt(); installPrompt = null; }
+});
+document.getElementById('installNo').addEventListener('click', () => {
+  document.getElementById('installBanner').style.display = 'none';
+});
+
+// ─── CAMERA ───
+async function startCam() {
+  if (camStream) { camStream.getTracks().forEach(t=>t.stop()); }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode, width:{ideal:1920}, height:{ideal:1080} }
+    });
+    video.srcObject = camStream;
+    document.getElementById('camMsg').textContent = '● Düğmeye basarak fotoğraf çekin';
+  } catch(e) {
+    toast('Kamera açılamadı — görsel yükleyebilirsiniz');
+  }
+}
+
+document.getElementById('btnShutter').addEventListener('click', async () => {
+  if (!camStream) { await startCam(); return; }
+  vibrate(30);
+  const tmp = document.createElement('canvas');
+  tmp.width = video.videoWidth || 640;
+  tmp.height = video.videoHeight || 480;
+  tmp.getContext('2d').drawImage(video, 0, 0);
+  loadImg(tmp.toDataURL('image/jpeg', 0.95));
+  camStream.getTracks().forEach(t=>t.stop());
+  camStream = null;
+});
+
+document.getElementById('btnFlip').addEventListener('click', async () => {
+  facingMode = facingMode === 'environment' ? 'user' : 'environment';
+  if (camStream) { await startCam(); }
+});
+
+document.getElementById('btnUpload').addEventListener('click', () => {
+  document.getElementById('fileInput').click();
+});
+document.getElementById('fileInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => loadImg(ev.target.result);
+  r.readAsDataURL(f);
+  e.target.value = '';
+});
+
+// ─── IMAGE LOAD ───
+function loadImg(src) {
+  showLoading('Görsel yükleniyor...');
+  const i = new Image();
+  i.onload = () => {
+    img = i;
+    measurements = [];
+    calibrated = false;
+    isCalibMode = false;
+    updateCalibUI();
+    fitCanvas();
+    redraw();
+    showScreen('scr-measure');
+    hideLoading();
+    renderList();
+    setTool('ruler');
+  };
+  i.src = src;
+}
+
+function fitCanvas() {
+  const W = Math.min(window.innerWidth, 480);
+  const ratio = img.height / img.width;
+  const areaH = canvasArea.clientHeight || window.innerHeight * 0.4;
+  // fit width or height
+  let cw = W, ch = W * ratio;
+  if (ch > areaH) { ch = areaH; cw = areaH / ratio; }
+  canvas.width = img.width;
+  canvas.height = img.height;
+  canvas.style.width = cw + 'px';
+  canvas.style.height = ch + 'px';
+  canvas.style.display = 'block';
+  canvas.style.margin = '0 auto';
+}
+
+// ─── CANVAS INPUT ───
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width / rect.width;
+  const sy = canvas.height / rect.height;
+  let cx, cy;
+  if (e.touches && e.touches.length) { cx = e.touches[0].clientX; cy = e.touches[0].clientY; }
+  else if (e.changedTouches && e.changedTouches.length) { cx = e.changedTouches[0].clientX; cy = e.changedTouches[0].clientY; }
+  else { cx = e.clientX; cy = e.clientY; }
+  return { x: (cx - rect.left) * sx, y: (cy - rect.top) * sy };
+}
+
+canvas.addEventListener('mousedown', onDown);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); onDown(e); }, { passive: false });
+canvas.addEventListener('mousemove', onMov);
+canvas.addEventListener('touchmove', e => { e.preventDefault(); onMov(e); }, { passive: false });
+canvas.addEventListener('mouseup', onUp);
+canvas.addEventListener('touchend', e => { e.preventDefault(); onUp(e); });
+
+function onDown(e) {
+  p1 = getPos(e);
+  isDrawing = true;
+}
+function onMov(e) {
+  if (!isDrawing) return;
+  mousePos = getPos(e);
+  redraw();
+  const col = isCalibMode ? '#ffd700' : TOOLS.find(t=>t.id===currentTool)?.color || '#fff';
+  drawLine(p1, mousePos, col, true);
+}
+function onUp(e) {
+  if (!isDrawing || !p1) return;
+  isDrawing = false;
+  const p2 = getPos(e);
+  const d = dist(p1, p2);
+  if (d < 8) { p1 = null; return; }
+
+  if (isCalibMode) {
+    const ref = parseFloat(document.getElementById('refVal').value);
+    const unit = document.getElementById('refUnit').value;
+    pxPerUnit = d / ref;
+    unitLabel = unit;
+    calibrated = true;
+    isCalibMode = false;
+    document.getElementById('btnCal').textContent = '✓ Kalibre Edildi';
+    document.getElementById('btnCal').className = 'btn-cal idle';
+    updateCalibUI();
+    toast(`Ölçek: ${ref} ${unit} = ${d.toFixed(1)} px`);
+  } else {
+    const td = TOOLS.find(t => t.id === currentTool);
+    const px = d;
+    const real = calibrated ? d / pxPerUnit : null;
+    measurements.push({ id: Date.now(), tool: currentTool, label: td?.label || 'Ölçüm', color: td?.color || '#fff', p1:{...p1}, p2:{...p2}, px, real, unit: unitLabel });
+    vibrate(20);
+    renderList();
+  }
+  redraw();
+  p1 = null;
+}
+
+function dist(a, b) { return Math.sqrt((b.x-a.x)**2+(b.y-a.y)**2); }
+
+// ─── DRAW ───
+function drawLine(a, b, col, dashed) {
+  ctx.save();
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2.5;
+  if (dashed) ctx.setLineDash([8,4]);
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.setLineDash([]);
+  // endpoints
+  [a, b].forEach(p => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+  // label
+  const d = dist(a, b);
+  if (d > 15) {
+    const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    const txt = calibrated ? `${(d/pxPerUnit).toFixed(2)} ${unitLabel}` : `${d.toFixed(0)} px`;
+    ctx.font = '11px DM Mono, monospace';
+    const tw = ctx.measureText(txt).width;
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.beginPath(); ctx.roundRect(mx-tw/2-5, my-11, tw+10, 18, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillText(txt, mx, my+3);
+  }
+  ctx.restore();
+}
+
+function redraw() {
+  if (!img) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0);
+  measurements.forEach((m, i) => {
+    drawLine(m.p1, m.p2, m.color, false);
+    // index badge
+    const mx = (m.p1.x+m.p2.x)/2, my = (m.p1.y+m.p2.y)/2;
+    ctx.save();
+    ctx.fillStyle = m.color;
+    ctx.beginPath(); ctx.arc(mx, my-18, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 9px DM Sans, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(i+1, mx, my-15);
+    ctx.restore();
+  });
+}
+
+// ─── TOOLS ───
+function setTool(id) {
+  currentTool = id;
+  isCalibMode = false;
+  document.getElementById('btnCal').className = 'btn-cal idle';
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('on'));
+  const el = document.getElementById('tb-'+id);
+  if (el) el.classList.add('on');
+}
+setTool('ruler');
+
+// ─── CALIBRATION ───
+document.getElementById('btnCal').addEventListener('click', () => {
+  isCalibMode = !isCalibMode;
+  const btn = document.getElementById('btnCal');
+  if (isCalibMode) {
+    btn.textContent = '✕ İptal';
+    btn.className = 'btn-cal active';
+    toast('Milimetrik kağıt üzerinde bilinen mesafeyi çizin');
+    document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('on'));
+  } else {
+    btn.textContent = 'Kalibre Et';
+    btn.className = 'btn-cal idle';
+  }
+});
+
+function updateCalibUI() {
+  const b = document.getElementById('calibBadge');
+  if (calibrated) {
+    b.textContent = `✓ ${unitLabel} kalibre`;
+    b.className = 'calib-badge ok';
+  } else {
+    b.textContent = '⚠ Ölçeksiz';
+    b.className = 'calib-badge no';
+  }
+}
+
+// ─── MEASUREMENTS LIST ───
+function renderList() {
+  const el = document.getElementById('measScroll');
+  document.getElementById('measCount').textContent = measurements.length ? `(${measurements.length})` : '';
+  if (!measurements.length) {
+    el.innerHTML = '<div class="meas-empty">Bir araç seçip görselde ölçüm çizgisi çizin</div>';
+    return;
+  }
+  el.innerHTML = measurements.map((m, i) => {
+    const val = m.real !== null ? `${m.real.toFixed(2)} ${m.unit}` : `${m.px.toFixed(0)} px`;
+    return `<div class="mitem">
+      <div class="mitem-dot" style="background:${m.color}"></div>
+      <div class="mitem-info">
+        <div class="mitem-name">#${i+1} ${m.label}</div>
+        <div class="mitem-val">${val}</div>
+      </div>
+      <button class="mitem-del" onclick="delMeas(${m.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function delMeas(id) {
+  measurements = measurements.filter(m => m.id !== id);
+  redraw(); renderList();
+}
+
+document.getElementById('btnUndoNav').addEventListener('click', () => {
+  if (measurements.length) { measurements.pop(); redraw(); renderList(); vibrate(15); }
+});
+document.getElementById('btnClear').addEventListener('click', () => {
+  if (!measurements.length) return;
+  if (confirm('Tüm ölçümler silinsin mi?')) { measurements = []; redraw(); renderList(); }
+});
+
+// ─── EXPORT ───
+document.getElementById('btnExp').addEventListener('click', exportData);
+document.getElementById('btnExportNav').addEventListener('click', exportData);
+
+function exportData() {
+  if (!measurements.length) { toast('Dışa aktarılacak ölçüm yok'); return; }
+  showLoading('Dışa aktarılıyor...');
+  const ts = new Date().toISOString().slice(0,19).replace(/:/g,'-');
+
+  // CSV
+  let csv = '\uFEFFNo,Parametre,Değer,Birim,Piksel\n';
+  measurements.forEach((m, i) => {
+    csv += `${i+1},${m.label},${m.real!=null?m.real.toFixed(4):''},${m.real!=null?m.unit:'px'},${m.px.toFixed(2)}\n`;
+  });
+  dl(new Blob([csv],{type:'text/csv'}), `bitki_${ts}.csv`);
+
+  // Annotated image
+  const ec = document.createElement('canvas');
+  ec.width = canvas.width; ec.height = canvas.height;
+  ec.getContext('2d').drawImage(canvas, 0, 0);
+  ec.toBlob(b => { dl(b, `bitki_${ts}.png`); hideLoading(); toast('CSV ve görsel indirildi'); }, 'image/png');
+}
+
+function dl(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ─── AI ANALYSIS ───
+document.getElementById('btnAINav').addEventListener('click', doAI);
+
+async function doAI() {
+  if (!img) return;
+  showLoading('Yapay zeka analiz ediyor...');
+  const measTxt = measurements.length
+    ? measurements.map((m,i)=>`#${i+1} ${m.label}: ${m.real!=null?m.real.toFixed(2)+' '+m.unit:m.px.toFixed(0)+' px'}`).join('\n')
+    : 'Manuel ölçüm henüz yapılmadı.';
+  const calibTxt = calibrated
+    ? `Ölçek kalibre: 1 px = ${(1/pxPerUnit).toFixed(4)} ${unitLabel}`
+    : 'Ölçek kalibre edilmedi.';
+
+  const prompt = `Sen deneyimli bir botanikçisin. Bu bitki örneği fotoğrafını akademik düzeyde analiz et.
+
+${calibTxt}
+Manuel ölçümler:\n${measTxt}
+
+Lütfen şunları Türkçe olarak yap:
+1. Bitkinin görünen morfolojik özelliklerini listele (yaprak şekli, kenar yapısı, damarlama, tüylülük, renk vb.)
+2. Görsel üzerinde milimetrik kağıt veya referans nesne varsa ölçek tahminini belirt
+3. Manuel ölçümleri yorumla ve doğru buluyor musun belirt
+4. Gözlemlediğin ek morfolojik ölçülebilir parametreleri öner
+5. Varsa tür ipuçlarını belirt (familya, cins düzeyinde tahmin)
+6. Akademik çalışma için eklenebilecek notları yaz
+
+Kısa ve net, bilimsel dil kullan.`;
+
+  // get image base64
+  const tmp = document.createElement('canvas');
+  const maxDim = 1200;
+  let w = img.width, h = img.height;
+  if (w > maxDim) { h = h * maxDim / w; w = maxDim; }
+  if (h > maxDim) { w = w * maxDim / h; h = maxDim; }
+  tmp.width = w; tmp.height = h;
+  tmp.getContext('2d').drawImage(img, 0, 0, w, h);
+  const b64 = tmp.toDataURL('image/jpeg', 0.8).split(',')[1];
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
+          { type: 'text', text: prompt }
+        ]}]
+      })
+    });
+    const data = await res.json();
+    const txt = data.content?.map(c => c.text||'').join('') || 'Yanıt alınamadı.';
+    document.getElementById('aiTxt').textContent = txt;
+    document.getElementById('aiSheet').classList.add('show');
+  } catch(err) {
+    toast('AI bağlantı hatası: ' + err.message);
+  }
+  hideLoading();
+}
+
+document.getElementById('aiClose').addEventListener('click', () => {
+  document.getElementById('aiSheet').classList.remove('show');
+});
+
+// ─── NAV ───
+document.getElementById('btnBack').addEventListener('click', () => {
+  showScreen('scr-capture');
+  if (!camStream) startCam();
+});
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── HELP ───
+document.getElementById('btnHelp').addEventListener('click', () => {
+  alert([
+    'PhytoMeasure — Kullanım Kılavuzu',
+    '',
+    '1. FOTOĞRAF: Kamera ● veya galeri düğmesiyle görsel ekleyin',
+    '',
+    '2. KALİBRASYON: "Kalibre Et" basın → milimetrik kağıt üzerinde bilinen mesafeyi çizin → referans değeri girin',
+    '',
+    '3. ÖLÇÜM: Araç seçin (Kök Uzunluğu, Çiçek Boyu vb.) → görselde başlangıç ve bitiş noktasına dokunun',
+    '',
+    '4. AI ANALİZ: Yapay zeka bitkinin morfolojik özelliklerini tanımlar',
+    '',
+    '5. DIŞA AKTAR: CSV tablo + açıklamalı PNG görsel indirilir',
+    '',
+    'İPUCU: Uygulamayı ana ekrana ekleyerek native uygulama gibi kullanın!'
+  ].join('\n'));
+});
+
+// ─── UTILITIES ───
+function showLoading(msg) {
+  document.getElementById('loadMsg').textContent = msg || '...';
+  document.getElementById('loading').classList.add('show');
+}
+function hideLoading() { document.getElementById('loading').classList.remove('show'); }
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function vibrate(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+// ─── RESIZE ───
+window.addEventListener('resize', () => { if (img) { fitCanvas(); redraw(); } });
+
+// ─── INIT ───
+// Try starting camera on page load for better UX
+setTimeout(() => startCam(), 300);
+</script>
+</body>
+</html>
